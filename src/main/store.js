@@ -35,6 +35,7 @@ const DEFAULTS = {
     pin: null, // {salt, hash}
     autoLockMinutes: 10,
     lockOnScreenLock: true,
+    memAuto: true, // RAM limits follow the machine (tuning.js); memThresholdMB when off
     memThresholdMB: 800,
     spellcheck: false,
     // On by default: without the GPU every chat page is drawn by the CPU, which

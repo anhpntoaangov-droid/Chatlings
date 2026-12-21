@@ -258,6 +258,13 @@
   "settings.mem.awake": "đang thức",
   "settings.mem.threshold": "Tải lại tài khoản khi vượt (MB)",
   "settings.mem.thresholdHint": "Web chat chạy nhiều ngày hay rò rỉ RAM. Kiểm tra mỗi 5 phút, chỉ khi popup đang ẩn. 0 = không bao giờ.",
+  "settings.mem.machine": "Máy này: {ram} GB RAM, {cpus} luồng CPU, còn trống {free} GB. Cấu hình: {tier}.",
+  "settings.mem.tier.low": "tiết kiệm (RAM ít)",
+  "settings.mem.tier.mid": "cân bằng",
+  "settings.mem.tier.high": "thoải mái (RAM nhiều)",
+  "settings.mem.auto": "Tự động theo cấu hình máy",
+  "settings.mem.autoHint": "Chatlings tự chọn giới hạn RAM theo máy, và khi máy sắp hết RAM sẽ tải lại tài khoản lớn nhất đang ẩn để máy không bị giật. Mọi tài khoản đang thức vẫn nhận tin ngay lập tức.",
+  "settings.mem.thresholdAutoHint": "Đang được chọn tự động cho máy này. Tắt \"Tự động\" để tự đặt.",
 
   "about.tagline": "Bong bóng chat nổi cho các app chat web. Nhiều tài khoản, mã nguồn mở.",
   "about.privacy": "Riêng tư",
