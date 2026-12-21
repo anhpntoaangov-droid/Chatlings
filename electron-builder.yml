@@ -70,7 +70,7 @@ linux:
       arch: [x64]
   icon: build/icon.png
   category: Network
-  maintainer: submit69 <submit69@users.noreply.github.com>
+  maintainer: anhpntoaangov-droid <anhpntoaangov-droid@users.noreply.github.com>
   vendor: Chatlings contributors
   synopsis: Floating chat heads for web chats, several accounts at once
   description: Chatlings puts Zalo, Messenger, WhatsApp, Telegram, Discord and other web chats in floating bubbles on the edge of the screen.
@@ -104,6 +104,6 @@ dmg:
   artifactName: Chatlings-${version}-mac-${arch}.${ext}
 publish:
   provider: github
-  owner: submit69
-  repo: chatlings
+  owner: anhpntoaangov-droid
+  repo: Chatlings
   releaseType: release

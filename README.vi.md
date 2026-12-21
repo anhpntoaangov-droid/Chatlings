@@ -12,7 +12,7 @@ Nhiều tài khoản cùng lúc · bong bóng mèo & cún · tự ẩn khi share
 
 <img src="docs/demo.gif" width="760" alt="Bong bóng Zalo, WhatsApp, Discord nổi trên bảng tính; có tin mới thì mèo nhảy, rê chuột xem trước tin, bấm vào mở chat" />
 
-### [⬇ Tải cho Windows, macOS, Linux](https://github.com/submit69/chatlings/releases/latest) · [Trang giới thiệu & video 30 giây](https://chatlings.submit69.com)
+### [⬇ Tải cho Windows, macOS, Linux](https://github.com/anhpntoaangov-droid/Chatlings/releases/latest) · [Trang giới thiệu & video 30 giây](https://chatlings.submit69.com)
 
 </div>
 
@@ -68,7 +68,7 @@ Tăng tốc phần cứng (GPU) mặc định **bật**: không có GPU thì CPU
 
 ## Cài đặt
 
-Tải ở mục [Releases](https://github.com/submit69/chatlings/releases/latest). File chưa được ký số nên hệ điều hành sẽ hỏi lại một lần; bạn có thể đọc toàn bộ mã nguồn trước.
+Tải ở mục [Releases](https://github.com/anhpntoaangov-droid/Chatlings/releases/latest). File chưa được ký số nên hệ điều hành sẽ hỏi lại một lần; bạn có thể đọc toàn bộ mã nguồn trước.
 
 | | File | Lần đầu mở |
 |---|---|---|

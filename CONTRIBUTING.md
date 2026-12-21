@@ -5,7 +5,7 @@ Thanks for helping! The two easiest and most useful contributions are **a new ap
 ## Setup
 
 ```bash
-git clone https://github.com/submit69/chatlings.git
+git clone https://github.com/anhpntoaangov-droid/Chatlings.git
 cd chatlings
 npm install          # Node 22 or newer
 npm start            # run Chatlings
