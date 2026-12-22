@@ -6,8 +6,8 @@
 const { app, dialog, shell, net } = require('electron');
 const { t } = require('./i18n');
 
-const OWNER = 'submit69';
-const REPO = 'chatlings';
+const OWNER = 'anhpntoaangov-droid';
+const REPO = 'Chatlings';
 const RELEASES = `https://github.com/${OWNER}/${REPO}/releases/latest`;
 
 function newer(a, b) {

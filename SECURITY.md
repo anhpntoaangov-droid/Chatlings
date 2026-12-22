@@ -3,7 +3,7 @@
 ## Reporting a vulnerability
 
 Please **do not open a public issue**. Use GitHub's private reporting instead:
-[Security → Report a vulnerability](https://github.com/submit69/Chatlings/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/anhpntoaangov-droid/Chatlings/security/advisories/new).
 You will get an answer within a few days; fixes ship as a new release, which installed apps pick up through auto-update.
 
 Only the latest release is supported.

@@ -6,10 +6,10 @@
   "main": "src/main/main.js",
   "author": "submit69",
   "license": "MIT",
-  "homepage": "https://github.com/submit69/chatlings",
+  "homepage": "https://github.com/anhpntoaangov-droid/Chatlings",
   "repository": {
     "type": "git",
-    "url": "https://github.com/submit69/chatlings.git"
+    "url": "https://github.com/anhpntoaangov-droid/Chatlings.git"
   },
   "keywords": [
     "chat-heads",
