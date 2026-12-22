@@ -494,6 +494,7 @@ test('Chatlings end-to-end (fake chats)', { timeout: 240000 }, async (t) => {
       const r = await ev(async () => {
         const c = globalThis.__chatlings;
         const id = c.store.accounts()[1].id;
+        c.store.setSetting('memAuto', false);
         c.store.setSetting('memThresholdMB', 1);
         c.openAccount(id);
         await new Promise((r) => setTimeout(r, 300));
@@ -503,6 +504,7 @@ test('Chatlings end-to-end (fake chats)', { timeout: 240000 }, async (t) => {
         c.memory.check();
         const whileHidden = c.accounts.lastReloadAt(id);
         c.store.setSetting('memThresholdMB', 800);
+        c.store.setSetting('memAuto', true);
         return { whileOpen, whileHidden };
       });
       assert.equal(r.whileOpen, 0);

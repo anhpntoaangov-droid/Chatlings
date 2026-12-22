@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const { app, ipcMain, Menu, dialog, shell, powerMonitor, screen, BrowserWindow } = require('electron');
@@ -36,6 +37,7 @@ const { createTray } = require('./tray');
 const { createLock, validPin, hashPin, verifyPin } = require('./lock');
 const { createPrivacy } = require('./privacy');
 const { createMemoryWatch, kb } = require('./memory');
+const tuning = require('./tuning');
 const { createSound } = require('./sound');
 const { accountMode, tomorrowMorning } = require('./schedule');
 const { MODES: SLEEP_MODES } = require('./sleep');
@@ -68,6 +70,10 @@ function start() {
   const store = createStore(path.join(app.getPath('userData'), 'chatlings.json'));
   ctx.store = store;
   migratePerf(store);
+  // What this machine can take (RAM, CPU): limits are tuned from it, see tuning.js.
+  const profile = tuning.machineProfile({ totalMB: os.totalmem() / 1048576, cpus: os.cpus().length });
+  ctx.profile = profile;
+  const memAuto = () => store.settings.memAuto !== false;
   seedFakeAccounts(store);
   i18n.setLocale(i18n.pickLocale(store.settings.locale, app.getLocale()));
 
@@ -107,7 +113,7 @@ function start() {
   });
 
   // No peeks (a whole web app loading) during a presentation or full-screen game.
-  const accounts = new AccountManager({ store, popup, canPeek: () => !(ctx.privacy && ctx.privacy.isBusy()) });
+  const accounts = new AccountManager({ store, popup, canPeek: () => !(ctx.privacy && ctx.privacy.isBusy()), domPollMs: profile.domPollMs });
   ctx.accounts = accounts;
   ctx.popup = popup;
 
@@ -149,7 +155,14 @@ function start() {
   });
   ctx.privacy = privacy;
 
-  const memory = createMemoryWatch({ app, accounts, getThreshold: () => store.settings.memThresholdMB });
+  const memory = createMemoryWatch({
+    app,
+    accounts,
+    getThreshold: () => tuning.effectiveThreshold(store.settings, profile),
+    getFreeMB: () => os.freemem() / 1048576,
+    // Only in automatic mode: with a hand-set limit the user is in charge.
+    getPressureFreeMB: () => (memAuto() ? profile.pressureFreeMB : 0),
+  });
   ctx.memory = memory;
 
   const sound = createSound({ send: (p) => dock.send('dock:play', p) });
@@ -654,6 +667,7 @@ function start() {
       settings: { ...settings, pinSet: !!pin },
       donate: donateInfo().any,
       features: platform.features,
+      machine: { ...profile, freeMB: Math.round(os.freemem() / 1048576) },
       accounts: store.accounts().map((a) => {
         const st = accounts.state(a.id);
         return { ...a, runtime: { awake: st.awake, count: st.count, dot: st.dot, profileName: st.profile ? st.profile.name : null } };
@@ -686,6 +700,7 @@ function start() {
     autoLockMinutes: intIn(0, 240),
     lockOnScreenLock: bool,
     memThresholdMB: intIn(0, 8000),
+    memAuto: bool,
     spellcheck: bool,
     popupPinned: bool,
     hardwareAcceleration: bool,
@@ -822,6 +837,8 @@ function migratePerf(store) {
   const d = store.data;
   if (d.migrations && d.migrations.perf1) return;
   d.settings.hardwareAcceleration = true;
+  // RAM limits follow the machine, unless the user had set their own.
+  d.settings.memAuto = d.settings.memThresholdMB === 800 || d.settings.memThresholdMB == null;
   for (const a of d.accounts) if (a.sleepEvery === 10) a.sleepEvery = DEFAULT_SLEEP_EVERY;
   d.migrations = { ...(d.migrations || {}), perf1: true };
   store.save();

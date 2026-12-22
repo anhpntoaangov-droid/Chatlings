@@ -307,3 +307,40 @@ test('VietQR: reproduces a bank-issued QR byte for byte (the donation QR)', () =
   const bank = '00020101021138540010A00000072701240006970403011003847871170208QRIBFTTA53037045802VN62280824CHUYEN TIEN NHANH QUA QR63047BD1';
   assert.equal(vietqrPayload({ bin: '970403', account: '0384787117', note: 'CHUYEN TIEN NHANH QUA QR' }), bank);
 });
+
+// ---------- auto-tuning ----------
+test('machineProfile picks limits from RAM and CPU', () => {
+  const { machineProfile } = require('../src/main/tuning.js');
+  const p8 = machineProfile({ totalMB: 7.89 * 1024, cpus: 12 }); // i5-10400, 8 GB
+  assert.equal(p8.tier, 'low');
+  assert.equal(p8.memThresholdMB, 500);
+  assert.equal(p8.domPollMs, 10000);
+  assert.equal(machineProfile({ totalMB: 16 * 1024 - 200, cpus: 8 }).tier, 'mid');
+  assert.equal(machineProfile({ totalMB: 32 * 1024, cpus: 16 }).memThresholdMB, 1200);
+  assert.equal(machineProfile({ totalMB: 4096, cpus: 4 }).domPollMs, 15000, 'slow CPU counts less often');
+});
+
+test('effectiveThreshold: automatic unless turned off', () => {
+  const { machineProfile, effectiveThreshold } = require('../src/main/tuning.js');
+  const p = machineProfile({ totalMB: 8000, cpus: 8 });
+  assert.equal(effectiveThreshold({ memThresholdMB: 800 }, p), 500, 'auto by default');
+  assert.equal(effectiveThreshold({ memAuto: true, memThresholdMB: 800 }, p), 500);
+  assert.equal(effectiveThreshold({ memAuto: false, memThresholdMB: 650 }, p), 650);
+  assert.equal(effectiveThreshold({ memAuto: false, memThresholdMB: 0 }, p), 0, '0 still disables');
+});
+
+test('pickPressureReload: biggest hidden account, only under pressure', () => {
+  const { pickPressureReload } = require('../src/main/tuning.js');
+  const now = 10_000_000;
+  const list = [
+    { id: 'zalo', mb: 450, showing: false, lastReloadAt: 0 },
+    { id: 'discord', mb: 700, showing: true, lastReloadAt: 0 },
+    { id: 'wa', mb: 600, showing: false, lastReloadAt: 0 },
+    { id: 'tg', mb: 120, showing: false, lastReloadAt: 0 },
+  ];
+  const opt = { freeMB: 600, pressureFreeMB: 900, now };
+  assert.equal(pickPressureReload(list, opt), 'wa', 'never the chat on screen');
+  assert.equal(pickPressureReload(list, { ...opt, freeMB: 2000 }), null, 'enough free RAM');
+  assert.equal(pickPressureReload(list.map((a) => (a.id === 'wa' ? { ...a, lastReloadAt: now - 60_000 } : a)), opt), 'zalo', 'cooldown');
+  assert.equal(pickPressureReload([{ id: 'tg', mb: 120, showing: false }], opt), null, 'too small to help');
+});

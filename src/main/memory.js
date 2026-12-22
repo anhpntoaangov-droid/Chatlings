@@ -3,7 +3,11 @@
 // past the threshold while its popup is hidden, reload it quietly. The unread
 // count lives on the server, so nothing is lost.
 
+const { pickPressureReload } = require('./tuning');
+
 const CHECK_MS = 5 * 60 * 1000;
+// Free RAM is cheap to read, so the machine is watched more often.
+const PRESSURE_MS = 30 * 1000;
 const RELOAD_COOLDOWN_MS = 30 * 60 * 1000;
 
 function shouldReload({ mb, thresholdMB, popupVisible, lastReloadAt, now }) {
@@ -47,10 +51,13 @@ function summarize(metrics, pidToAccount) {
  * @param opts.app Electron app
  * @param opts.accounts AccountManager (pidMap(), isShowing(id), reload(id), lastReloadAt(id))
  * @param opts.getThreshold () => MB
+ * @param opts.getFreeMB () => free physical RAM in MB (optional)
+ * @param opts.getPressureFreeMB () => below this free RAM, reload the biggest hidden account
  */
-function createMemoryWatch({ app, accounts, getThreshold }) {
+function createMemoryWatch({ app, accounts, getThreshold, getFreeMB, getPressureFreeMB }) {
   let last = { accounts: {}, frameMB: 0, totalMB: 0, at: 0 };
   let timer = null;
+  let pressureTimer = null;
   const api = {
     sample() {
       last = { ...summarize(app.getAppMetrics(), accounts.pidMap()), at: Date.now() };
@@ -67,14 +74,36 @@ function createMemoryWatch({ app, accounts, getThreshold }) {
       }
       return s;
     },
+    /**
+     * The machine is running out of RAM (Windows would start paging and
+     * everything stutters): reload the biggest account that is not on screen.
+     * It stays realtime: the reload takes a few seconds and the new page is
+     * much smaller than one that ran for hours. One per check, at most.
+     */
+    pressure(now = Date.now()) {
+      if (!getFreeMB || !getPressureFreeMB) return null;
+      const freeMB = getFreeMB();
+      const pressureFreeMB = getPressureFreeMB();
+      if (!(freeMB < pressureFreeMB)) return null;
+      const s = api.sample();
+      const list = Object.entries(s.accounts).map(([id, mb]) => ({ id, mb, showing: accounts.isShowing(id), lastReloadAt: accounts.lastReloadAt(id) }));
+      const id = pickPressureReload(list, { freeMB, pressureFreeMB, now });
+      if (id) {
+        console.warn(`[memory] ${Math.round(freeMB)} MB free: reloading ${id} (${s.accounts[id]} MB)`);
+        accounts.reload(id, { quiet: true });
+      }
+      return id;
+    },
     start() {
       timer = setInterval(() => api.check(), CHECK_MS);
+      pressureTimer = setInterval(() => api.pressure(), PRESSURE_MS);
     },
     stop() {
       clearInterval(timer);
+      clearInterval(pressureTimer);
     },
   };
   return api;
 }
 
-module.exports = { CHECK_MS, RELOAD_COOLDOWN_MS, kb, shouldReload, summarize, createMemoryWatch };
+module.exports = { PRESSURE_MS, CHECK_MS, RELOAD_COOLDOWN_MS, kb, shouldReload, summarize, createMemoryWatch };

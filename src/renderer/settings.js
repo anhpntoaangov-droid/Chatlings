@@ -268,8 +268,22 @@
       ),
       card(el('table', {}, el('thead', {}, el('tr', {}, ['settings.mem.account', 'settings.mem.app', 'settings.mem.state', 'settings.mem.ram', ''].map((k) => el('th', { text: k ? t(k) : '' })))), el('tbody', {}, rows))),
       el('div', { class: 'actions' }, el('button', { class: 'primary', text: t('tray.memRefresh'), onclick: async () => ((D.memory = await bb.invoke('mem:sample')), renderAll()) })),
-      card(opt('settings.mem.threshold', 'settings.mem.thresholdHint', number(D.settings.memThresholdMB, 0, 8000, (v) => setSetting('memThresholdMB', v)))),
+      memLimits(),
     ];
+  }
+
+  /** "Automatic for this machine" (tuning.js) or a hand-set leak-guard limit. */
+  function memLimits() {
+    const auto = D.settings.memAuto !== false;
+    const M = D.machine || {};
+    const gb = (mb) => (mb / 1024).toFixed(1).replace(/\.0$/, '');
+    const threshold = number(auto ? M.memThresholdMB : D.settings.memThresholdMB, 0, 8000, (v) => setSetting('memThresholdMB', v));
+    if (auto) threshold.disabled = true;
+    return card(
+      M.totalMB ? el('p', { class: 'muted', text: t('settings.mem.machine', { ram: gb(M.totalMB), cpus: M.cpus, free: gb(M.freeMB), tier: t('settings.mem.tier.' + M.tier) }) }) : null,
+      opt('settings.mem.auto', 'settings.mem.autoHint', check(auto, (v) => setSetting('memAuto', v))),
+      opt('settings.mem.threshold', auto ? 'settings.mem.thresholdAutoHint' : 'settings.mem.thresholdHint', threshold),
+    );
   }
 
   // ---------- about ----------

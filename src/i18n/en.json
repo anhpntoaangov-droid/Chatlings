@@ -258,6 +258,13 @@
   "settings.mem.awake": "awake",
   "settings.mem.threshold": "Reload an account above (MB)",
   "settings.mem.thresholdHint": "Web chats leak memory over days. Checked every 5 minutes, only while the popup is hidden. 0 = never.",
+  "settings.mem.machine": "This computer: {ram} GB RAM, {cpus} CPU threads, {free} GB free. Profile: {tier}.",
+  "settings.mem.tier.low": "saver (little RAM)",
+  "settings.mem.tier.mid": "balanced",
+  "settings.mem.tier.high": "roomy (lots of RAM)",
+  "settings.mem.auto": "Automatic for this computer",
+  "settings.mem.autoHint": "Chatlings picks the RAM limits from your computer, and when it is about to run out of RAM it reloads the biggest hidden account so nothing stutters. Every awake account still gets messages instantly.",
+  "settings.mem.thresholdAutoHint": "Chosen automatically for this computer. Turn off \"Automatic\" to set your own.",
 
   "about.tagline": "Floating chat heads for your web chats. Multi-account, open source.",
   "about.privacy": "Privacy",

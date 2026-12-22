@@ -20,6 +20,7 @@ const SENSITIVE_PERMISSIONS = new Set(['media', 'display-capture']);
 
 const PRELOAD = path.join(__dirname, '..', 'preload', 'chat-preload.js');
 // Counting badges makes the page recalculate its layout, so not too often.
+// Default; main.js passes the machine's value (tuning.js).
 const DOM_POLL_MS = 10000;
 const SETTLE_MS = 8000; // ignore unread jumps right after load (initial sync)
 const MAX_PREVIEWS = 3;
@@ -79,11 +80,12 @@ class AccountManager extends EventEmitter {
    * @param opts.popup  {adopt(view), release(view), isShowing(id), isVisible()}
    * @param opts.isLocked () => boolean
    */
-  constructor({ store, popup, canPeek }) {
+  constructor({ store, popup, canPeek, domPollMs }) {
     super();
     this.store = store;
     this.popup = popup;
     this.canPeek = canPeek || (() => true);
+    this.domPollMs = domPollMs || DOM_POLL_MS;
     this.rt = new Map();
     this.byWebContents = new Map();
     this.sessionsReady = new Set();
@@ -507,7 +509,7 @@ class AccountManager extends EventEmitter {
     const lastAt = plan.length ? plan[plan.length - 1].at : 0;
     this.timers.push(setTimeout(() => this.booting.clear(), lastAt + 100));
     this.timers.push(setInterval(() => this.tick(), 15000));
-    this.timers.push(setInterval(() => this.pollAll(), DOM_POLL_MS));
+    this.timers.push(setInterval(() => this.pollAll(), this.domPollMs));
   }
 
   stateForSleep(account) {
