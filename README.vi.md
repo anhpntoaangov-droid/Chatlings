@@ -12,7 +12,7 @@ Nhiều tài khoản cùng lúc · bong bóng mèo & cún · có thể ẩn khi 
 
 <img src="docs/demo.gif" width="760" alt="Bong bóng Zalo, WhatsApp, Discord nổi trên bảng tính; có tin mới thì mèo nhảy, rê chuột xem trước tin, bấm vào mở chat" />
 
-### [⬇ Tải cho Windows, macOS, Linux](https://github.com/anhpntoaangov-droid/Chatlings/releases/latest) · [Trang giới thiệu & video 30 giây](https://chatlings.submit69.com)
+### [⬇ Tải cho Windows, Linux](https://github.com/anhpntoaangov-droid/Chatlings/releases/latest) · [Trang giới thiệu & video 30 giây](https://chatlings.submit69.com)
 
 </div>
 
@@ -73,7 +73,6 @@ Tải ở mục [Releases](https://github.com/anhpntoaangov-droid/Chatlings/rele
 | | File | Lần đầu mở |
 |---|---|---|
 | **Windows 10/11** | `Chatlings-Setup-x.y.z.exe` (tự cập nhật) hoặc `…-portable.exe` | SmartScreen: **More info → Run anyway** |
-| **macOS 11+** | `Chatlings-x.y.z-mac-arm64.dmg` (chip Apple M) hoặc `…-mac-x64.dmg` (Intel) | Kéo vào Applications, **chuột phải → Open**. Nếu bị chặn: System Settings → Privacy & Security → **Open Anyway** |
 | **Linux** (Ubuntu, Debian…) | `chatlings_x.y.z_amd64.deb`, hoặc `Chatlings-x.y.z-x86_64.AppImage` (tự cập nhật) | `sudo apt install ./chatlings_*.deb`, hoặc `chmod +x` file AppImage rồi chạy |
 
 Sau đó chọn app, đăng nhập trên trang của chính app đó (quét QR với Zalo / WhatsApp / Telegram). Xong.

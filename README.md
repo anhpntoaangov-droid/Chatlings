@@ -12,7 +12,7 @@ Several accounts at once · cat & dog bubbles · can hide from screen sharing ·
 
 <img src="docs/demo.gif" width="760" alt="Bubbles for Zalo, WhatsApp and Discord floating over a spreadsheet; a message arrives, the cat bubble jumps, hovering shows a preview, clicking opens the chat" />
 
-### [⬇ Download for Windows, macOS, Linux](https://github.com/anhpntoaangov-droid/Chatlings/releases/latest) · [Website & 30-second video](https://chatlings.submit69.com)
+### [⬇ Download for Windows, Linux](https://github.com/anhpntoaangov-droid/Chatlings/releases/latest) · [Website & 30-second video](https://chatlings.submit69.com)
 
 </div>
 
@@ -73,7 +73,6 @@ From [Releases](https://github.com/anhpntoaangov-droid/Chatlings/releases/latest
 | | File | First start |
 |---|---|---|
 | **Windows 10/11** | `Chatlings-Setup-x.y.z.exe` (updates itself) or `…-portable.exe` | SmartScreen: **More info → Run anyway** |
-| **macOS 11+** | `Chatlings-x.y.z-mac-arm64.dmg` (Apple M chips) or `…-mac-x64.dmg` (Intel) | Drag to Applications, **right-click → Open**. If blocked: System Settings → Privacy & Security → **Open Anyway** |
 | **Linux** (Ubuntu, Debian…) | `chatlings_x.y.z_amd64.deb`, or `Chatlings-x.y.z-x86_64.AppImage` (updates itself) | `sudo apt install ./chatlings_*.deb`, or `chmod +x` the AppImage and run it |
 
 Then pick an app and sign in on its own page (scan the QR for Zalo / WhatsApp / Telegram). Done.
