@@ -3,16 +3,17 @@
 // past the threshold while its popup is hidden, reload it quietly. The unread
 // count lives on the server, so nothing is lost.
 
-const { pickPressureReload } = require('./tuning');
+const { pickPressureReload, RECENT_USE_MS } = require('./tuning');
 
 const CHECK_MS = 5 * 60 * 1000;
 // Free RAM is cheap to read, so the machine is watched more often.
 const PRESSURE_MS = 30 * 1000;
 const RELOAD_COOLDOWN_MS = 30 * 60 * 1000;
 
-function shouldReload({ mb, thresholdMB, popupVisible, lastReloadAt, now }) {
+function shouldReload({ mb, thresholdMB, popupVisible, lastReloadAt, lastUsedAt, now }) {
   if (!thresholdMB || thresholdMB <= 0) return false;
   if (popupVisible) return false;
+  if (lastUsedAt && now - lastUsedAt < RECENT_USE_MS) return false;
   if (lastReloadAt && now - lastReloadAt < RELOAD_COOLDOWN_MS) return false;
   return mb > thresholdMB;
 }
@@ -49,7 +50,7 @@ function summarize(metrics, pidToAccount) {
 
 /**
  * @param opts.app Electron app
- * @param opts.accounts AccountManager (pidMap(), isShowing(id), reload(id), lastReloadAt(id))
+ * @param opts.accounts AccountManager (pidMap(), isShowing(id), reload(id), lastReloadAt(id), lastUsedAt(id))
  * @param opts.getThreshold () => MB
  * @param opts.getFreeMB () => free physical RAM in MB (optional)
  * @param opts.getPressureFreeMB () => below this free RAM, reload the biggest hidden account
@@ -68,7 +69,7 @@ function createMemoryWatch({ app, accounts, getThreshold, getFreeMB, getPressure
       const s = api.sample();
       const now = Date.now();
       for (const [id, mb] of Object.entries(s.accounts)) {
-        if (shouldReload({ mb, thresholdMB: getThreshold(), popupVisible: accounts.isShowing(id), lastReloadAt: accounts.lastReloadAt(id), now })) {
+        if (shouldReload({ mb, thresholdMB: getThreshold(), popupVisible: accounts.isShowing(id), lastReloadAt: accounts.lastReloadAt(id), lastUsedAt: accounts.lastUsedAt(id), now })) {
           accounts.reload(id, { quiet: true });
         }
       }
@@ -86,7 +87,7 @@ function createMemoryWatch({ app, accounts, getThreshold, getFreeMB, getPressure
       const pressureFreeMB = getPressureFreeMB();
       if (!(freeMB < pressureFreeMB)) return null;
       const s = api.sample();
-      const list = Object.entries(s.accounts).map(([id, mb]) => ({ id, mb, showing: accounts.isShowing(id), lastReloadAt: accounts.lastReloadAt(id) }));
+      const list = Object.entries(s.accounts).map(([id, mb]) => ({ id, mb, showing: accounts.isShowing(id), lastReloadAt: accounts.lastReloadAt(id), lastUsedAt: accounts.lastUsedAt(id) }));
       const id = pickPressureReload(list, { freeMB, pressureFreeMB, now });
       if (id) {
         console.warn(`[memory] ${Math.round(freeMB)} MB free: reloading ${id} (${s.accounts[id]} MB)`);

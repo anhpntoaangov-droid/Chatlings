@@ -26,7 +26,9 @@ const DEFAULTS = {
     locale: null, // null = follow Windows
     merged: false,
     hideAll: false,
-    contentProtection: true,
+    // Off by default so screenshots work. When on, Windows leaves our windows out
+    // of screenshots and screen sharing alike; it cannot tell the two apart.
+    contentProtection: false,
     hideOnPresentation: true,
     previews: true,
     autoPeek: true, // show the preview card by itself when a message arrives
@@ -82,6 +84,18 @@ function newAccount(adapter, existing = [], opts = {}) {
     muteNative: true,
     createdAt: Date.now(),
   };
+}
+
+/**
+ * One-time: hiding from screenshots used to be on by default, which blocked
+ * screenshots. Turn it off once on existing profiles; turning it back on sticks.
+ */
+function migrateCapture(store) {
+  const d = store.data;
+  if (d.migrations && d.migrations.capture1) return;
+  d.settings.contentProtection = false;
+  d.migrations = { ...(d.migrations || {}), capture1: true };
+  store.save();
 }
 
 function createStore(file) {
@@ -157,4 +171,4 @@ function createStore(file) {
   return api;
 }
 
-module.exports = { DEFAULTS, COLORS, SOUNDS, SKINS, DEFAULT_SLEEP_EVERY, withDefaults, newAccount, createStore };
+module.exports = { DEFAULTS, COLORS, SOUNDS, SKINS, DEFAULT_SLEEP_EVERY, withDefaults, newAccount, migrateCapture, createStore };

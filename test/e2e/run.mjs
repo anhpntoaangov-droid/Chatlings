@@ -192,7 +192,7 @@ test('Chatlings end-to-end (fake chats)', { timeout: 240000 }, async (t) => {
       await until(async (_e, id) => {
         const c = globalThis.__chatlings;
         return c.dock.win.webContents.executeJavaScript(`[...document.querySelectorAll('.bubble')].some(b => b.dataset.key === ${JSON.stringify(id)})`);
-      }, id, 6000, 'bubble back after a new message');
+      }, id, 17000, 'bubble back after a new message'); // badges are counted every 10-15 s
     });
 
     await t.test('drag the dock across the screen snaps it to the other edge', async () => {
@@ -295,6 +295,31 @@ test('Chatlings end-to-end (fake chats)', { timeout: 240000 }, async (t) => {
       await ev(() => globalThis.__chatlings.popup.hide());
       await wait(300);
       assert.equal(await ev(() => globalThis.__chatlings.popup.isFullOpen()), false, 'closing goes back to bubbles only');
+    });
+
+    await t.test('a chat on screen survives losing the focus, and is shown again after waking', async () => {
+      const r = await ev(async () => {
+        const c = globalThis.__chatlings;
+        const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+        const a = c.store.accounts()[0];
+        const st = c.accounts.state(a.id);
+        const mode = a.sleepMode;
+        c.openFull(a.id);
+        await sleep(500);
+        a.sleepMode = 'idle';
+        c.popup.win.blur();
+        st.lastUsedAt = 1;
+        await sleep(300);
+        c.accounts.tick();
+        const out = { keptAwake: st.awake, onScreen: c.accounts.isShowing(a.id) };
+        c.accounts.sleep(a.id); // e.g. "Sleep now" from the menu
+        c.accounts.wake(a.id, 'test');
+        out.visibleAfterWake = st.view.getVisible();
+        a.sleepMode = mode;
+        c.popup.hide();
+        return out;
+      });
+      assert.deepEqual(r, { keptAwake: true, onScreen: true, visibleAfterWake: true });
     });
 
     // Windows only: Linux cannot hide windows from capture, and macOS CI runners
@@ -496,12 +521,16 @@ test('Chatlings end-to-end (fake chats)', { timeout: 240000 }, async (t) => {
         const whileOpen = c.accounts.lastReloadAt(id);
         c.popup.hide();
         c.memory.check();
+        const justUsed = c.accounts.lastReloadAt(id);
+        c.accounts.state(id).lastUsedAt = Date.now() - 11 * 60 * 1000;
+        c.memory.check();
         const whileHidden = c.accounts.lastReloadAt(id);
         c.store.setSetting('memThresholdMB', 800);
         c.store.setSetting('memAuto', true);
-        return { whileOpen, whileHidden };
+        return { whileOpen, justUsed, whileHidden };
       });
       assert.equal(r.whileOpen, 0);
+      assert.equal(r.justUsed, 0, 'not right after it was used');
       assert.ok(r.whileHidden > 0);
     });
 

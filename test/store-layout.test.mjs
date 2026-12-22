@@ -16,7 +16,7 @@ const zalo = { id: 'zalo', name: 'Zalo', sleepMode: 'always' };
 test('withDefaults fills missing keys and keeps user values', () => {
   const d = withDefaults({ settings: { merged: true }, accounts: [{ id: 'x' }] }, DEFAULTS);
   assert.equal(d.settings.merged, true);
-  assert.equal(d.settings.contentProtection, true);
+  assert.equal(d.settings.contentProtection, false, 'screenshots work out of the box');
   assert.equal(d.accounts.length, 1);
   assert.equal(d.dock.edge, 'right');
 });
@@ -130,4 +130,21 @@ test('migration never overwrites an existing Chatlings profile', () => {
   fs.writeFileSync(path.join(newDir, 'chatlings.json'), 'new');
   assert.deepEqual(migrateFromBongbong(oldDir, newDir), []);
   assert.equal(fs.readFileSync(path.join(newDir, 'chatlings.json'), 'utf8'), 'new');
+});
+
+test('migrateCapture: turns the old default off once, then respects the user', () => {
+  const { createStore, migrateCapture } = require('../src/main/store.js');
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bb-capture-')), 'chatlings.json');
+  fs.writeFileSync(file, JSON.stringify({ settings: { contentProtection: true }, migrations: { perf1: true } }));
+  let s = createStore(file);
+  migrateCapture(s);
+  s.flush();
+  s = createStore(file);
+  assert.equal(s.settings.contentProtection, false);
+  assert.deepEqual(s.data.migrations, { perf1: true, capture1: true });
+  s.setSetting('contentProtection', true);
+  s.flush();
+  s = createStore(file);
+  migrateCapture(s);
+  assert.equal(s.settings.contentProtection, true, 'turned back on by the user: kept');
 });

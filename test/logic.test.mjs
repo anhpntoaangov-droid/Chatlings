@@ -343,4 +343,22 @@ test('pickPressureReload: biggest hidden account, only under pressure', () => {
   assert.equal(pickPressureReload(list, { ...opt, freeMB: 2000 }), null, 'enough free RAM');
   assert.equal(pickPressureReload(list.map((a) => (a.id === 'wa' ? { ...a, lastReloadAt: now - 60_000 } : a)), opt), 'zalo', 'cooldown');
   assert.equal(pickPressureReload([{ id: 'tg', mb: 120, showing: false }], opt), null, 'too small to help');
+  assert.equal(pickPressureReload(list.map((a) => (a.id === 'wa' ? { ...a, lastUsedAt: now - 60_000 } : a)), opt), 'zalo', 'not a chat used a minute ago');
+});
+
+test('shouldReload: never a chat that is on screen or was just used', () => {
+  const { shouldReload } = require('../src/main/memory.js');
+  const now = 10_000_000;
+  const base = { mb: 900, thresholdMB: 500, popupVisible: false, lastReloadAt: 0, lastUsedAt: 0, now };
+  assert.equal(shouldReload(base), true);
+  assert.equal(shouldReload({ ...base, popupVisible: true }), false);
+  assert.equal(shouldReload({ ...base, lastUsedAt: now - 60_000 }), false);
+  assert.equal(shouldReload({ ...base, lastUsedAt: now - 11 * 60_000 }), true);
+});
+
+test('isCaptureTool: screenshot tools by file name', () => {
+  const { isCaptureTool } = require('../src/main/capture-tool.js');
+  assert.equal(isCaptureTool('C:\\Program Files\\WindowsApps\\x\\SnippingTool\\SnippingTool.exe'), true);
+  assert.equal(isCaptureTool('C:\\Program Files\\Excel\\EXCEL.EXE'), false);
+  assert.equal(isCaptureTool(''), false);
 });

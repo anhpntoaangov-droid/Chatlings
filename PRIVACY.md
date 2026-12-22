@@ -24,7 +24,7 @@ The PIN stops someone using your PC from opening your chats through Chatlings. I
 
 ## Screen sharing
 
-By default Chatlings' windows are excluded from screenshots, recordings and screen sharing (Windows 10 version 2004 or newer, and macOS). You see them; the people watching your shared screen do not. Older Windows versions and Linux do not offer this protection.
+Chatlings' windows can be excluded from screenshots, recordings and screen sharing (Windows 10 version 2004 or newer, and macOS). This is off by default so that screenshots work: turn on *Privacy → Hide from screen sharing and screenshots* in the tray before you share your screen. With it on, you see them; the people watching your shared screen do not. Older Windows versions and Linux do not offer this protection.
 
 ## Removing everything
 

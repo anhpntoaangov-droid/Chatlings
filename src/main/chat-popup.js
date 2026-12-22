@@ -11,6 +11,7 @@
 // and the PIN lock screen laid over the chat.
 const path = require('path');
 const { BaseWindow, WebContentsView } = require('electron');
+const { captureToolInFront } = require('./capture-tool');
 
 const BAR_H = 36;
 const SIDEBAR_W = 72;
@@ -19,7 +20,7 @@ const PRELOAD = path.join(__dirname, '..', 'preload', 'bubble-preload.js');
 
 function ownView(file) {
   const v = new WebContentsView({
-    webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false },
+    webPreferences: { preload: PRELOAD, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: false, focusOnNavigation: false },
   });
   v.setBackgroundColor('#00000000');
   v.webContents.loadFile(path.join(RENDERER, file));
@@ -92,13 +93,26 @@ function createPopup({ onShown, onHidden, onWindowState, isPinned, setPinned, ge
     onWindowState();
     if (mode === 'full' || isPinned()) return;
     clearTimeout(hideTimer);
-    hideTimer = setTimeout(() => {
-      if (!win.isFocused() && !isPinned() && mode === 'compact') api.hide();
-    }, 120);
+    hideTimer = setTimeout(hideIfLeft, 120);
   });
+  function hideIfLeft() {
+    if (win.isDestroyed() || win.isFocused() || isPinned() || mode !== 'compact') return;
+    // Taking a screenshot is not leaving the chat: wait until it is done.
+    if (captureToolInFront()) hideTimer = setTimeout(hideIfLeft, 400);
+    else api.hide();
+  }
+
+  // Focusing the window does not focus the page inside it: without this, typing
+  // and Enter go nowhere until you click into the chat.
+  function focusContent() {
+    if (win.isDestroyed() || !win.isFocused()) return;
+    const v = showingLock ? lockView : current && current.view;
+    if (v && !v.webContents.isDestroyed()) v.webContents.focus();
+  }
   win.on('focus', () => {
     clearTimeout(hideTimer);
     onWindowState();
+    setTimeout(focusContent, 0); // after the window has finished activating
     // Back in the full window: whatever it shows has now been seen.
     if (mode === 'full' && current && !showingLock) onShown(current.id);
   });
@@ -195,11 +209,16 @@ function createPopup({ onShown, onHidden, onWindowState, isPinned, setPinned, ge
     BAR_H,
     SIDEBAR_W,
     mode: () => mode,
-    adopt(view) {
+    adopt(view, id) {
       views.add(view);
-      view.setVisible(false);
+      // The account on screen was asleep and woke up again: put the new page
+      // where the old one was, or the window would stay blank.
+      const onScreen = !!current && current.id === id && !current.view;
+      if (onScreen) current.view = view;
+      view.setVisible(onScreen && !showingLock);
       view.setBounds(chatBounds());
       win.contentView.addChildView(view, 0);
+      if (onScreen) focusContent();
     },
     release(view) {
       views.delete(view);
@@ -216,6 +235,8 @@ function createPopup({ onShown, onHidden, onWindowState, isPinned, setPinned, ge
     currentId: () => (current ? current.id : null),
     /** True when this account's chat is actually in front of the user (not the lock screen). */
     isShowing: (id) => api.isActive() && !showingLock && !!current && current.id === id,
+    /** The user can see this account's window, even if another app has the focus. */
+    isOnScreen: (id) => !win.isDestroyed() && win.isVisible() && !win.isMinimized() && !!current && current.id === id,
     recentlyHidden: () => Date.now() - lastHiddenAt < 250,
     /**
      * @param opts {id, view, account, adapter, bounds, locked, mode}

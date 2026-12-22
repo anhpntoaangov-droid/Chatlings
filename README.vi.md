@@ -6,7 +6,7 @@
 
 **Bong bóng chat nổi trên máy tính.** Zalo, Messenger, WhatsApp, Telegram, Discord… thành các bong bóng nằm ở mép màn hình như trên điện thoại. Đang làm Excel, bấm bong bóng là chat, bấm ra ngoài là quay lại làm việc.
 
-Nhiều tài khoản cùng lúc · bong bóng mèo & cún · tự ẩn khi share màn hình · không thu thập dữ liệu · MIT
+Nhiều tài khoản cùng lúc · bong bóng mèo & cún · có thể ẩn khi share màn hình · không thu thập dữ liệu · MIT
 
 [English](README.md) · [Tiếng Việt](README.vi.md)
 
@@ -42,7 +42,7 @@ Mọi trang đăng nhập ở trên đã được mở thử trong Chatlings và
 | 👥 **Nhiều tài khoản** | Trộn app và nick tuỳ ý, mỗi nick tách riêng. Có thể gộp thành một bong bóng tổng, bấm vào xoè ra. |
 | 👀 **Xem trước tin** | Rê chuột lên bong bóng để xem 3 tin gần nhất. Chỉ giữ trong RAM. |
 | 🐱 **Thú cưng có cảm xúc** | Ảnh đại diện, mèo hoặc cún. Có tin thì nhảy, trả lời nhanh thì thả tim, để tin tồn quá 30 phút thì cụp tai, không ai đụng thì ngủ gật. |
-| 🙈 **Ẩn khi share màn hình** | Bong bóng và cửa sổ chat không lọt vào ảnh chụp, video quay, chia sẻ màn hình Meet / Zoom / Teams / OBS. Bạn vẫn thấy bình thường. Có thể ẩn luôn khi trình chiếu hoặc chơi game. |
+| 🙈 **Ẩn khi share màn hình** (mặc định tắt) | Khi bật, bong bóng và cửa sổ chat không lọt vào ảnh chụp, video quay, chia sẻ màn hình Meet / Zoom / Teams / OBS. Bạn vẫn thấy bình thường. Có thể ẩn luôn khi trình chiếu hoặc chơi game. |
 | 🌙 **Giờ làm việc** | Đặt riêng từng nick, có cả ca đêm: ngoài giờ thì ẩn bong bóng hoặc im lặng. Nhóm *Công việc* / *Cá nhân*, "không làm phiền 1 giờ / đến sáng mai". |
 | 🔒 **Khoá PIN** | Tự khoá khi máy rảnh hoặc khi khoá Windows; sai 5 lần chờ 30 giây. Lúc khoá, badge chỉ hiện chấm. |
 | 🔔 **Âm báo riêng từng nick** | Chuông, bụp, meo, gâu, file của bạn, hoặc im lặng. Âm gốc của trang bị tắt khi popup ẩn. |
@@ -98,7 +98,7 @@ PIN chỉ ngăn người dùng chung máy mở chat của bạn. PIN **không** 
 
 **Số tin chưa đọc của app X sai hoặc không hiện.** Trang web hay đổi giao diện. Selector của mỗi app nằm trong một file (`src/adapters/<app>/selectors.js`), sửa thường chỉ là một dòng. Chatlings luôn dự phòng bằng tiêu đề tab, rồi tới chấm đỏ khi favicon đổi hoặc có thông báo mới.
 
-**Muốn chụp màn hình bong bóng?** Tắt *Riêng tư → Ẩn khỏi chia sẻ màn hình* trong khay hệ thống trước.
+**Muốn chụp màn hình bong bóng?** Chụp được ngay. Nếu ảnh chụp không có Chatlings, tắt *Riêng tư → Ẩn khỏi chia sẻ màn hình và ảnh chụp* trong khay hệ thống.
 
 **Messenger cứ đòi kiểm tra bảo mật.** Meta đôi khi bắt xác minh ở lần đăng nhập đầu từ trình duyệt mới. Làm một lần là được nhớ.
 

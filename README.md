@@ -6,7 +6,7 @@
 
 **Chat heads for your desktop.** Zalo, Messenger, WhatsApp, Telegram, Discord and more float as bubbles on the edge of your screen. Click one to chat, click away to get back to work.
 
-Several accounts at once · cat & dog bubbles · hidden from screen sharing · no telemetry · MIT
+Several accounts at once · cat & dog bubbles · can hide from screen sharing · no telemetry · MIT
 
 [English](README.md) · [Tiếng Việt](README.vi.md)
 
@@ -42,7 +42,7 @@ Every login page above was opened in Chatlings and loads normally (no "unsupport
 | 👥 **Multi-account** | Any mix of apps and accounts, each in its own partition. Merge them into one bubble that fans out. |
 | 👀 **Hover preview** | Rest the mouse on a bubble to see the last 3 messages. Kept in RAM only. |
 | 🐱 **Pets with feelings** | Avatar, cat or dog. They jump when a message arrives, show hearts when you reply quickly, droop when a message waits over 30 minutes, doze when nothing happens. |
-| 🙈 **Hidden from screen sharing** | Bubbles and chats are left out of screenshots, recordings and Meet / Zoom / Teams / OBS sharing. You still see them. Optionally hide while presenting or gaming. |
+| 🙈 **Hide from screen sharing** (off by default) | When turned on, bubbles and chats are left out of screenshots, recordings and Meet / Zoom / Teams / OBS sharing. You still see them. Optionally hide while presenting or gaming. |
 | 🌙 **Working hours** | Per account, night shifts included: outside hours hide the bubble or keep it silent. *Work* / *Personal* profiles, "do not disturb for 1 hour / until tomorrow". |
 | 🔒 **PIN lock** | Locks after idle time or when Windows locks; 5 wrong tries = 30 s wait. Badges show only a dot while locked. |
 | 🔔 **Sound per account** | Chime, bell, pop, meow, woof, your own file, or silent. The site's own sounds are muted while its popup is hidden. |
@@ -98,7 +98,7 @@ The PIN only stops people using your PC from opening your chats. It does **not**
 
 **The unread number is wrong / missing for app X.** Sites change their markup. Selectors live in one file per app (`src/adapters/<app>/selectors.js`); a fix is usually a one-line PR. Chatlings always falls back to the tab title, then to a dot when the favicon changes or a notification arrives.
 
-**I want to screenshot my bubbles.** Turn off *Privacy → Hide from screen sharing* in the tray first.
+**I want to screenshot my bubbles.** It works out of the box. If they are missing from the picture, turn off *Privacy → Hide from screen sharing and screenshots* in the tray.
 
 **Messenger keeps asking for a security check.** Meta sometimes shows a checkpoint on the first sign-in from a new browser. Complete it once; the login is then remembered.
 

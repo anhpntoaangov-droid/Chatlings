@@ -10,6 +10,9 @@
 //  - how often unread badges are counted in the page (CPU).
 
 const GB = 1024;
+// A chat used this recently is probably about to be opened again: reloading it
+// would show a loading page on click and lose a half-written message.
+const RECENT_USE_MS = 10 * 60 * 1000;
 
 /**
  * @param totalMB  physical RAM in MB (os.totalmem() / 1048576)
@@ -43,18 +46,19 @@ function effectiveThreshold(settings, profile) {
 /**
  * Under memory pressure, which account to reload: the biggest one that is not
  * on screen, is big enough for a reload to free something, and was not
- * reloaded recently. Returns its id, or null.
- * @param accounts  [{id, mb, showing, lastReloadAt}]
+ * used or reloaded recently. Returns its id, or null.
+ * @param accounts  [{id, mb, showing, lastReloadAt, lastUsedAt}]
  */
-function pickPressureReload(accounts, { freeMB, pressureFreeMB, now, minMB = 250, cooldownMs = 10 * 60 * 1000 }) {
+function pickPressureReload(accounts, { freeMB, pressureFreeMB, now, minMB = 250, cooldownMs = 30 * 60 * 1000 }) {
   if (!(freeMB < pressureFreeMB)) return null;
   let best = null;
   for (const a of accounts) {
     if (a.showing || !(a.mb >= minMB)) continue;
+    if (a.lastUsedAt && now - a.lastUsedAt < RECENT_USE_MS) continue;
     if (a.lastReloadAt && now - a.lastReloadAt < cooldownMs) continue;
     if (!best || a.mb > best.mb) best = a;
   }
   return best ? best.id : null;
 }
 
-module.exports = { machineProfile, effectiveThreshold, pickPressureReload };
+module.exports = { RECENT_USE_MS, machineProfile, effectiveThreshold, pickPressureReload };

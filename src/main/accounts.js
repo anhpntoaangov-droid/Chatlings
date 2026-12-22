@@ -24,6 +24,7 @@ const PRELOAD = path.join(__dirname, '..', 'preload', 'chat-preload.js');
 const DOM_POLL_MS = 10000;
 const SETTLE_MS = 8000; // ignore unread jumps right after load (initial sync)
 const MAX_PREVIEWS = 3;
+const HUNG_MS = 10000; // a page that stays frozen this long is restarted
 
 const { chromeUA } = require('./platform');
 
@@ -77,7 +78,7 @@ function newRuntime() {
 class AccountManager extends EventEmitter {
   /**
    * @param opts.store
-   * @param opts.popup  {adopt(view), release(view), isShowing(id), isVisible()}
+   * @param opts.popup  {adopt(view, id), release(view), isShowing(id), isOnScreen(id), isVisible()}
    * @param opts.isLocked () => boolean
    */
   constructor({ store, popup, canPeek, domPollMs }) {
@@ -185,6 +186,8 @@ class AccountManager extends EventEmitter {
         sandbox: true,
         nodeIntegration: false,
         spellcheck: !!this.store.settings.spellcheck,
+        // A chat (re)loading in the background must not take the keyboard away.
+        focusOnNavigation: false,
         autoplayPolicy: 'document-user-activation-required',
         enableWebSQL: false,
         devTools: !!process.env.CHATLINGS_DEVTOOLS && !app.isPackaged,
@@ -199,7 +202,7 @@ class AccountManager extends EventEmitter {
     st.crashed = false;
     this.byWebContents.set(wc.id, id);
     this.wire(account, r, view);
-    this.popup.adopt(view);
+    this.popup.adopt(view, id);
     wc.setAudioMuted(this.shouldMuteAudio(account));
     wc.loadURL(r.url).catch(() => {});
     this.emit('changed', id, { reason: 'wake:' + reason });
@@ -281,8 +284,21 @@ class AccountManager extends EventEmitter {
     wc.on('render-process-gone', (_e, details) => {
       st.crashed = true;
       console.warn(`[accounts] ${id} renderer gone: ${details.reason}`);
-      if (details.reason !== 'clean-exit') setTimeout(() => st.view === view && !wc.isDestroyed() && wc.reload(), 5000);
+      if (details.reason !== 'clean-exit') setTimeout(() => st.view === view && !wc.isDestroyed() && wc.reload(), this.popup.isOnScreen(id) ? 300 : 5000);
     });
+    // Frozen page (clicks and typing do nothing): give it a moment, then
+    // restart it. The crash handler above loads it again.
+    let hungTimer = null;
+    wc.on('unresponsive', () => {
+      clearTimeout(hungTimer);
+      hungTimer = setTimeout(() => {
+        if (st.view !== view || wc.isDestroyed()) return;
+        console.warn(`[accounts] ${id} not responding: restarting the page`);
+        wc.forcefullyCrashRenderer();
+      }, HUNG_MS);
+    });
+    wc.on('responsive', () => clearTimeout(hungTimer));
+    wc.on('destroyed', () => clearTimeout(hungTimer));
     wc.on('before-input-event', (_e, input) => {
       if (input.type === 'keyDown' && input.key === 'F5') wc.reload();
       if (input.type === 'keyDown' && input.control && input.shift && input.key.toLowerCase() === 'i' && process.env.CHATLINGS_DEVTOOLS && !app.isPackaged) wc.openDevTools({ mode: 'detach' });
@@ -515,7 +531,7 @@ class AccountManager extends EventEmitter {
   stateForSleep(account) {
     const st = this.state(account.id);
     st.scheduleActive = isActive(account.schedule);
-    return { ...st, popupOpen: this.isViewing(account.id) };
+    return { ...st, popupOpen: this.popup.isOnScreen(account.id) };
   }
 
   tick(now = Date.now()) {
@@ -576,8 +592,13 @@ class AccountManager extends EventEmitter {
     return m;
   }
 
+  /** On screen, focused or not: must not be reloaded under the user. */
   isShowing(id) {
-    return this.isViewing(id);
+    return this.popup.isOnScreen(id);
+  }
+
+  lastUsedAt(id) {
+    return this.state(id).lastUsedAt;
   }
 
   lastReloadAt(id) {

@@ -29,7 +29,7 @@ if (gpuEnv === '1' || (gpuEnv !== '0' && !wantsGpu(earlyData()))) app.disableHar
 const registry = require('../adapters');
 const i18n = require('./i18n');
 const layout = require('./layout');
-const { createStore, newAccount, COLORS, SOUNDS, SKINS, DEFAULT_SLEEP_EVERY } = require('./store');
+const { createStore, migrateCapture, newAccount, COLORS, SOUNDS, SKINS, DEFAULT_SLEEP_EVERY } = require('./store');
 const { AccountManager, chromeUA } = require('./accounts');
 const { createPopup } = require('./chat-popup');
 const { createDock } = require('./dock-window');
@@ -70,6 +70,7 @@ function start() {
   const store = createStore(path.join(app.getPath('userData'), 'chatlings.json'));
   ctx.store = store;
   migratePerf(store);
+  migrateCapture(store);
   // What this machine can take (RAM, CPU): limits are tuned from it, see tuning.js.
   const profile = tuning.machineProfile({ totalMB: os.totalmem() / 1048576, cpus: os.cpus().length });
   ctx.profile = profile;
