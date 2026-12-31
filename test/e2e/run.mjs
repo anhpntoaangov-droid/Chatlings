@@ -509,6 +509,62 @@ test('Chatlings end-to-end (fake chats)', { timeout: 240000 }, async (t) => {
       await ev(() => globalThis.__chatlings.popup.hide());
     });
 
+    await t.test('right-click on a picture offers to copy it', async () => {
+      const r = await ev(async ({ Menu, clipboard }) => {
+        const c = globalThis.__chatlings;
+        const id = c.store.accounts()[1].id;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        c.openAccount(id);
+        await sleep(500);
+        const wc = c.accounts.state(id).view.webContents;
+        const at = await wc.executeJavaScript(`(async () => {
+          const cv = document.createElement('canvas'); cv.width = 60; cv.height = 40; cv.getContext('2d').fillRect(0, 0, 60, 40);
+          const box = document.createElement('div'); box.id = 'pic';
+          box.style.cssText = 'position:fixed;left:140px;top:100px;width:60px;height:90px;z-index:9';
+          box.innerHTML = '<img style="display:block"><div style="position:relative;margin-top:10px;height:40px"><img><i style="position:absolute;inset:0"></i></div>';
+          for (const i of box.querySelectorAll('img')) { i.src = cv.toDataURL(); await i.decode(); }
+          document.body.append(box);
+          return { plain: { x: 170, y: 120 }, covered: { x: 170, y: 170 }, nothing: { x: 300, y: 300 } };
+        })()`);
+        // Do not open a real menu (it would wait for a click): pick its item.
+        const popup = Menu.prototype.popup;
+        const saved = await clipboard.read();
+        const out = {};
+        let items = null;
+        Menu.prototype.popup = function () {
+          items = this.items;
+        };
+        try {
+          for (const [k, p] of Object.entries(at)) {
+            items = null;
+            await clipboard.writeText('before');
+            wc.sendInputEvent({ type: 'mouseDown', button: 'right', clickCount: 1, ...p });
+            wc.sendInputEvent({ type: 'mouseUp', button: 'right', clickCount: 1, ...p });
+            await sleep(500);
+            out[k] = { labels: items && items.map((i) => i.label), enabled: items && items[0].enabled };
+            if (items) items[0].click();
+            await sleep(600);
+            out[k].image = await clipboard.has('image/png');
+          }
+        } finally {
+          Menu.prototype.popup = popup;
+          clipboard.clear();
+          if (saved.length) await clipboard.write(saved).catch(() => {});
+        }
+        out.restored = await wc.executeJavaScript(`document.querySelector('#pic i').style.pointerEvents === ''`);
+        await wc.executeJavaScript(`document.querySelector('#pic').remove()`);
+        c.popup.hide();
+        out.label = c.t('chat.copyImage');
+        return out;
+      });
+      const copied = { labels: [r.label], enabled: true, image: true };
+      assert.deepEqual(r.plain, copied);
+      assert.deepEqual(r.covered, copied, 'picture under an empty overlay');
+      assert.equal(r.restored, true, 'the overlay works again');
+      assert.equal(r.nothing.labels, null, 'no menu away from pictures');
+      assert.equal(r.nothing.image, false);
+    });
+
     await t.test('RAM watch reloads only while the popup is hidden', async () => {
       const r = await ev(async () => {
         const c = globalThis.__chatlings;
