@@ -565,6 +565,74 @@ test('Chatlings end-to-end (fake chats)', { timeout: 240000 }, async (t) => {
       assert.equal(r.nothing.image, false);
     });
 
+    await t.test('right-click in the message box pastes text and pictures', async () => {
+      const r = await ev(async ({ Menu, clipboard }) => {
+        const c = globalThis.__chatlings;
+        const id = c.store.accounts()[1].id;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+        c.openAccount(id);
+        await sleep(500);
+        const wc = c.accounts.state(id).view.webContents;
+        await wc.executeJavaScript(`(() => {
+          const box = document.createElement('div'); box.id = 'edit'; box.contentEditable = 'true';
+          box.style.cssText = 'position:fixed;left:140px;top:100px;width:120px;height:60px;z-index:9;background:#fff';
+          box.addEventListener('paste', (e) => { window.pasted = [...e.clipboardData.items].map((i) => i.type); });
+          document.body.append(box);
+        })()`);
+        const popup = Menu.prototype.popup;
+        const saved = await clipboard.read();
+        let items = null;
+        Menu.prototype.popup = function () {
+          items = this.items;
+        };
+        const rightClick = async (p) => {
+          items = null;
+          for (const type of ['mouseDown', 'mouseUp']) wc.sendInputEvent({ type, button: 'right', clickCount: 1, ...p });
+          await sleep(400);
+          return items && items.map((i) => ({ label: i.label, enabled: i.enabled }));
+        };
+        const pick = async (key) => {
+          items.find((i) => i.label === c.t(key)).click();
+          await sleep(400);
+        };
+        const at = { x: 200, y: 130 };
+        const out = {};
+        try {
+          await clipboard.writeText('hello');
+          out.empty = await rightClick(at);
+          await pick('chat.paste');
+          out.text = await wc.executeJavaScript(`document.querySelector('#edit').textContent`);
+          await wc.executeJavaScript(`getSelection().selectAllChildren(document.querySelector('#edit'))`);
+          await clipboard.writeText('other');
+          out.selected = await rightClick({ x: 150, y: 108 });
+          await pick('chat.copy');
+          out.copied = await clipboard.readText();
+          await wc.executeJavaScript(`(async () => {
+            const cv = document.createElement('canvas'); cv.width = cv.height = 20;
+            const b = await new Promise((r) => cv.toBlob(r));
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]);
+          })()`, true);
+          await rightClick(at);
+          await pick('chat.paste');
+          out.pasted = await wc.executeJavaScript(`window.pasted`);
+        } finally {
+          Menu.prototype.popup = popup;
+          clipboard.clear();
+          if (saved.length) await clipboard.write(saved).catch(() => {});
+        }
+        await wc.executeJavaScript(`document.querySelector('#edit').remove()`);
+        c.popup.hide();
+        out.labels = ['cut', 'copy', 'paste'].map((k) => c.t('chat.' + k));
+        return out;
+      });
+      const menu = (...on) => r.labels.map((label, i) => ({ label, enabled: on[i] }));
+      assert.deepEqual(r.empty, menu(false, false, true));
+      assert.equal(r.text, 'hello');
+      assert.deepEqual(r.selected, menu(true, true, true));
+      assert.equal(r.copied, 'hello');
+      assert.deepEqual(r.pasted, ['image/png']);
+    });
+
     await t.test('RAM watch reloads only while the popup is hidden', async () => {
       const r = await ev(async () => {
         const c = globalThis.__chatlings;

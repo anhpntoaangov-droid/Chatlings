@@ -64,6 +64,9 @@
   "group.personal": "Personal",
 
   "chat.copyImage": "Copy image",
+  "chat.cut": "Cut",
+  "chat.copy": "Copy",
+  "chat.paste": "Paste",
 
   "menu.open": "Open",
   "menu.skin": "Skin",

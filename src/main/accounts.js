@@ -11,7 +11,7 @@ const { resolveUnread } = require('./unread');
 const { isActive } = require('./schedule');
 const sleep = require('./sleep');
 const { t } = require('./i18n');
-const { attachImageMenu } = require('./image-menu');
+const { attachChatMenu } = require('./chat-menu');
 
 // Granted without asking: harmless, and every chat app needs them.
 const SILENT_PERMISSIONS = new Set(['notifications', 'clipboard-sanitized-write', 'fullscreen', 'pointerLock', 'speaker-selection']);
@@ -230,7 +230,7 @@ class AccountManager extends EventEmitter {
     const id = account.id;
     const wc = view.webContents;
     const st = this.state(id);
-    attachImageMenu(wc, this.popup.win);
+    attachChatMenu(wc, this.popup.win);
 
     wc.setWindowOpenHandler(({ url }) => {
       if (isAllowedUrl(url, r.allowedHosts) && !/^(about|blob|data):/.test(url)) {
@@ -241,7 +241,7 @@ class AccountManager extends EventEmitter {
     });
     wc.on('did-create-window', (child) => {
       this.children.add(child);
-      attachImageMenu(child.webContents, child);
+      attachChatMenu(child.webContents, child);
       child.on('closed', () => this.children.delete(child));
       child.setContentProtection(!!this.store.settings.contentProtection);
       child.webContents.setUserAgent(this.ua);

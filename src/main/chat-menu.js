@@ -1,6 +1,6 @@
 'use strict';
-// Right-click on a picture in a chat → "Copy image". Electron shows no
-// right-click menu by itself. A site that draws its own menu cancels the event,
+// Right-click menu of the chat pages: copy a picture, cut / copy / paste text.
+// Electron shows no right-click menu by itself. A site that draws its own menu cancels the event,
 // so the two never appear together.
 const { Menu } = require('electron');
 const { t } = require('./i18n');
@@ -35,11 +35,19 @@ async function copyImage(wc, p) {
 }
 
 /** @param win the window the page is shown in */
-function attachImageMenu(wc, win) {
+function attachChatMenu(wc, win) {
+  const edit = (action, enabled = true) => ({ label: t('chat.' + action), enabled, click: () => !wc.isDestroyed() && wc[action]() });
   wc.on('context-menu', (_e, p) => {
-    if (p.mediaType !== 'canvas' && !(p.mediaType === 'image' && p.hasImageContents)) return;
-    Menu.buildFromTemplate([{ label: t('chat.copyImage'), click: () => copyImage(wc, p) }]).popup({ window: win });
+    const items = [];
+    if (p.isEditable) {
+      // Paste stays enabled: many sites take pictures in a text-only box.
+      items.push(edit('cut', p.editFlags.canCut), edit('copy', p.editFlags.canCopy), edit('paste'));
+    } else {
+      if (p.mediaType === 'canvas' || (p.mediaType === 'image' && p.hasImageContents)) items.push({ label: t('chat.copyImage'), click: () => copyImage(wc, p) });
+      if (p.selectionText.trim() && p.editFlags.canCopy) items.push(edit('copy'));
+    }
+    if (items.length) Menu.buildFromTemplate(items).popup({ window: win });
   });
 }
 
-module.exports = { attachImageMenu };
+module.exports = { attachChatMenu };

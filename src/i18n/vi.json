@@ -64,6 +64,9 @@
   "group.personal": "Cá nhân",
 
   "chat.copyImage": "Sao chép ảnh",
+  "chat.cut": "Cắt",
+  "chat.copy": "Sao chép",
+  "chat.paste": "Dán",
 
   "menu.open": "Mở",
   "menu.skin": "Giao diện",
